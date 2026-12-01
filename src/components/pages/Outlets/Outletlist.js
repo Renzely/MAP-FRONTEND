@@ -9599,7 +9599,23 @@ export const OUTLET_DATA = [
     outlet: "PUREGOLD PRICE CLUB - DAVAO LANANG",
     accountSupervisor: "DOBLE, RYAN",
     adp: "PUREGOLD",
+    payrollAccount: "PUREGOLD",
+  },
+  {
+    id: 1192,
+    region: "REGION 7",
+    outlet: "GAISANO METRO - COMPOSTELA",
+    accountSupervisor: "DOBLE, RYAN",
+    adp: "BROLLEE",
     payrollAccount: "GENTRADE",
+  },
+  {
+    id: 1193,
+    region: "REGION 10",
+    outlet: "PUREGOLD BISLIG",
+    accountSupervisor: "DOBLE, RYAN",
+    adp: "PUREGOLD",
+    payrollAccount: "PUREGOLD",
   },
 ];
 
