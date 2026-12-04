@@ -2049,9 +2049,7 @@ export default function BmpowerHO() {
                                     UNIONBANK
                                   </MenuItem>
                                   <MenuItem value="MARIBANK">MARIBANK</MenuItem>
-                                  <MenuItem value="MAYA Savings">
-                                    MAYA Savings
-                                  </MenuItem>
+                                  <MenuItem value="PayMaya">PayMaya</MenuItem>
                                   <MenuItem value="GoTyme Bank">
                                     GoTyme Bank
                                   </MenuItem>
@@ -2100,7 +2098,7 @@ export default function BmpowerHO() {
                                   "SECURITY BANK": 13,
                                   METROBANK: 13,
                                   CHINABANK: 12,
-                                  "MAYA Savings": 12,
+                                  PayMaya: 12,
                                   "GoTyme Bank": 12,
                                   "BPI Direct BanKo": 12,
                                   "BPI Savings": 10,
@@ -2140,7 +2138,7 @@ export default function BmpowerHO() {
                                         "SECURITY BANK": 13,
                                         METROBANK: 13,
                                         CHINABANK: 12,
-                                        "MAYA Savings": 12,
+                                        PayMaya: 12,
                                         "GoTyme Bank": 12,
                                         "BPI Direct BanKo": 12,
                                         "BPI Savings": 10,

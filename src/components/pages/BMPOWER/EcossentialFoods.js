@@ -276,7 +276,7 @@ export default function BmpowerHO() {
     };
     checkSidebarState();
     window.addEventListener("storage", checkSidebarState);
-    const interval = setInterval(checkSidebarState, 100);
+    const interval = setInterval(checkSidebarState, 400);
     return () => {
       window.removeEventListener("storage", checkSidebarState);
       clearInterval(interval);
@@ -312,7 +312,7 @@ export default function BmpowerHO() {
   const fetchSavedRequirements = async (employeeId) => {
     try {
       const response = await axios.get(
-        "https://api-map.bmphrc.com/get-merch-accounts",
+        "https://api-map.bmphrc.com/get-merch-accounts?clientAssigned=ECOSSENTIAL FOODS CORP",
       );
       const employee = response.data.find((emp) => emp._id === employeeId);
       setViewRequirements(employee?.requirementsImages || []);
@@ -422,11 +422,19 @@ export default function BmpowerHO() {
     }
   };
 
+  const didInitialFetch = React.useRef(false);
   useEffect(() => {
+    // Guard so the initial load fetches ONCE (React 18 StrictMode double-invokes
+    // effects in dev, which fired two get-merch-accounts calls that competed).
+    if (didInitialFetch.current) return;
+    didInitialFetch.current = true;
+
     const fetchAccounts = async () => {
       try {
+        // Ask the server for ONLY EFC accounts instead of every company's,
+        // then the client-side guards below just refine (applicant/inactive).
         const response = await axios.get(
-          "https://api-map.bmphrc.com/get-merch-accounts",
+          "https://api-map.bmphrc.com/get-merch-accounts?clientAssigned=ECOSSENTIAL FOODS CORP",
         );
 
         const bmpowerAccounts = response.data.filter((acc) => {
@@ -2136,7 +2144,7 @@ export default function BmpowerHO() {
                                     "SECURITY BANK",
                                     "UNIONBANK",
                                     "MARIBANK",
-                                    "MAYA Savings",
+                                    "PayMaya",
                                     "GoTyme Bank",
                                     "BPI Savings",
                                     "BPI Direct BanKo",
@@ -2184,7 +2192,7 @@ export default function BmpowerHO() {
                                   "SECURITY BANK": 13,
                                   METROBANK: 13,
                                   CHINABANK: 12,
-                                  "MAYA Savings": 12,
+                                  PayMaya: 12,
                                   "GoTyme Bank": 12,
                                   "BPI Direct BanKo": 12,
                                   "BPI Savings": 10,
@@ -2223,7 +2231,7 @@ export default function BmpowerHO() {
                                         "SECURITY BANK": 13,
                                         METROBANK: 13,
                                         CHINABANK: 12,
-                                        "MAYA Savings": 12,
+                                        PayMaya: 12,
                                         "GoTyme Bank": 12,
                                         "BPI Direct BanKo": 12,
                                         "BPI Savings": 10,

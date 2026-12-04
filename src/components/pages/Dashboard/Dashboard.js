@@ -245,6 +245,33 @@ export default function Admin() {
 
   const canEdit = allowedRoles.includes(role);
 
+  // Remembers the last filter combination we fetched for. React 18 StrictMode
+  // invokes effects twice on mount with identical deps; this lets us skip the
+  // duplicate call while still refetching when a filter actually changes.
+  const lastFetchKey = React.useRef(null);
+
+  // ─────────────────────────────────────────────────────────────
+  // CATEGORY CLASSIFIERS  (status + remarks must BOTH agree)
+  // A record can have remarks "Employed" while status is "Inactive";
+  // those must NOT count as Employed. Every chart and summary card
+  // below routes through these so the rule stays in one place.
+  //   Employed        = status Active   + remarks Employed
+  //   Applicant       = status Applicant+ remarks Applicant
+  //   Resigned        = status Inactive + remarks Resigned
+  //   Terminated      = status Inactive + remarks Terminated
+  //   End of Contract = status Inactive + remarks End of Contract
+  // (_status and remarks are already normalized to UPPERCASE.)
+  // ─────────────────────────────────────────────────────────────
+  const isEmployed = (e) => e._status === "ACTIVE" && e.remarks === "EMPLOYED";
+  const isApplicant = (e) =>
+    e._status === "APPLICANT" && e.remarks === "APPLICANT";
+  const isResigned = (e) =>
+    e._status === "INACTIVE" && e.remarks === "RESIGNED";
+  const isTerminated = (e) =>
+    e._status === "INACTIVE" && ["TERMINATE", "TERMINATED"].includes(e.remarks);
+  const isEndOfContract = (e) =>
+    e._status === "INACTIVE" && e.remarks === "END OF CONTRACT";
+
   // Listen to sidebar state from localStorage
   useEffect(() => {
     const checkSidebarState = () => {
@@ -258,7 +285,7 @@ export default function Admin() {
     window.addEventListener("storage", checkSidebarState);
 
     // Poll for changes (since localStorage doesn't trigger storage event in same window)
-    const interval = setInterval(checkSidebarState, 100);
+    const interval = setInterval(checkSidebarState, 400);
 
     return () => {
       window.removeEventListener("storage", checkSidebarState);
@@ -292,19 +319,19 @@ export default function Admin() {
 
     switch (matchType) {
       case "employed":
-        filtered = employees.filter((a) => a.remarks === "EMPLOYED");
+        filtered = employees.filter(isEmployed);
         break;
       case "resigned":
-        filtered = employees.filter((a) => a.remarks === "RESIGNED");
+        filtered = employees.filter(isResigned);
         break;
       case "applicants":
-        filtered = employees.filter((a) => a.remarks === "APPLICANT");
+        filtered = employees.filter(isApplicant);
         break;
       case "terminated":
-        filtered = employees.filter((a) => a.remarks === "TERMINATE");
+        filtered = employees.filter(isTerminated);
         break;
       case "end of contract":
-        filtered = employees.filter((a) => a.remarks === "END OF CONTRACT");
+        filtered = employees.filter(isEndOfContract);
         break;
       case "recent employees":
         filtered = employees
@@ -391,7 +418,7 @@ export default function Admin() {
     clients.forEach((client, index) => {
       const headcount = employees.filter(
         (e) =>
-          e.remarks === "employed" &&
+          isEmployed(e) &&
           e.clientAssigned &&
           e.clientAssigned.trim().toLowerCase() === client.trim().toLowerCase(),
       ).length;
@@ -513,6 +540,7 @@ export default function Admin() {
           remarks: normalize(a.remarks),
           _company: normalize(a.company),
           _client: normalize(a.clientAssigned),
+          _status: normalize(a.status),
           dateHired: a.dateHired ? new Date(a.dateHired) : null,
           dateResigned: a.dateResigned ? new Date(a.dateResigned) : null,
         }));
@@ -522,7 +550,7 @@ export default function Admin() {
         const bmpowerData = normalizedData.filter(
           (emp) =>
             emp._company === "BMPOWER HUMAN RESOURCES CORPORATION" &&
-            emp.remarks === "EMPLOYED",
+            isEmployed(emp),
         );
         const bmpowerClientMap = {};
 
@@ -541,13 +569,13 @@ export default function Admin() {
         const marabouData = normalizedData.filter(
           (emp) =>
             emp._company === "MARABOU EVERGREEN RESOURCES INC" &&
-            emp.remarks === "EMPLOYED",
+            isEmployed(emp),
         );
 
         const marabouClientMap = {};
 
         marabouData.forEach((emp) => {
-          const client = emp.clientAssigned || "UNKNOWN";
+          const client = emp._client || "UNKNOWN";
 
           marabouClientMap[client] = (marabouClientMap[client] || 0) + 1;
         });
@@ -601,15 +629,11 @@ export default function Admin() {
         // SUMMARY CARDS
         // ─────────────────────────────
         setSummary({
-          employed: filteredData.filter((a) => a.remarks === "EMPLOYED").length,
-          resign: filteredData.filter((a) => a.remarks === "RESIGNED").length,
-          applicant: filteredData.filter((a) => a.remarks === "APPLICANT")
-            .length,
-          terminate: filteredData.filter((a) => a.remarks === "TERMINATE")
-            .length,
-          endContract: filteredData.filter(
-            (a) => a.remarks === "END OF CONTRACT",
-          ).length,
+          employed: filteredData.filter(isEmployed).length,
+          resign: filteredData.filter(isResigned).length,
+          applicant: filteredData.filter(isApplicant).length,
+          terminate: filteredData.filter(isTerminated).length,
+          endContract: filteredData.filter(isEndOfContract).length,
           recent: recentEmployeesCount,
         });
 
@@ -618,44 +642,55 @@ export default function Admin() {
         // ─────────────────────────────
         const efcMerchandisers = filteredData.filter(
           (emp) =>
-            emp.clientAssigned === "ECOSSENTIAL FOODS CORP" &&
-            emp.remarks === "EMPLOYED",
+            emp.clientAssigned === "ECOSSENTIAL FOODS CORP" && isEmployed(emp),
         );
 
-        const assignedOutlets = new Set();
-
+        // Count coverage strictly within the known outlet universe, so an
+        // assigned name that isn't a real outlet can't skew the totals (and
+        // "without" can never go negative).
+        const outletUniverse = new Set(
+          OUTLET_DATA.map((o) => (o.outlet || "").trim().toUpperCase()),
+        );
+        const coveredOutlets = new Set();
         efcMerchandisers.forEach((emp) => {
-          emp.outletsAssigned?.forEach((o) => assignedOutlets.add(o));
+          emp.outletsAssigned?.forEach((o) => {
+            const key = (o || "").trim().toUpperCase();
+            if (outletUniverse.has(key)) coveredOutlets.add(key);
+          });
         });
 
         setOutletSummary({
-          withMerchandiser: assignedOutlets.size,
-          withoutMerchandiser: OUTLET_DATA.length - assignedOutlets.size,
+          withMerchandiser: coveredOutlets.size,
+          withoutMerchandiser: OUTLET_DATA.length - coveredOutlets.size,
         });
 
         // ─────────────────────────────
         // SPX HUBS
         // ─────────────────────────────
         const spxRiders = filteredData.filter(
-          (emp) =>
-            emp.clientAssigned === "SPX EXPRESS" && emp.remarks === "EMPLOYED",
+          (emp) => emp.clientAssigned === "SPX EXPRESS" && isEmployed(emp),
         );
 
-        const assignedHubs = new Set();
-
+        // Same approach for hubs: only count hubs that exist in the known
+        // hub universe so the with/without split stays consistent.
+        const allHubs = Object.values(HUBS_BY_REGION).flat();
+        const hubUniverse = new Set(
+          allHubs.map((h) => (h || "").trim().toUpperCase()),
+        );
+        const coveredHubs = new Set();
         spxRiders.forEach((emp) => {
-          emp.outletsAssigned?.forEach((h) => assignedHubs.add(h));
-
-          if (emp.outlet) {
-            assignedHubs.add(emp.outlet);
-          }
+          const names = [...(emp.outletsAssigned || []), emp.outlet];
+          names.forEach((h) => {
+            const key = (h || "").trim().toUpperCase();
+            if (hubUniverse.has(key)) coveredHubs.add(key);
+          });
         });
 
-        const totalHubs = Object.values(HUBS_BY_REGION).flat().length;
+        const totalHubs = allHubs.length;
 
         setHubsSummary({
-          withRider: assignedHubs.size,
-          withoutRider: totalHubs - assignedHubs.size,
+          withRider: coveredHubs.size,
+          withoutRider: totalHubs - coveredHubs.size,
         });
 
         // ─────────────────────────────
@@ -669,28 +704,45 @@ export default function Admin() {
           endContract: 0,
         }));
 
+        // Safe date parse — returns a valid Date or null.
+        const toDate = (d) => {
+          if (!d) return null;
+          const x = d instanceof Date ? d : new Date(d);
+          return isNaN(x) ? null : x;
+        };
+
         filteredData.forEach((a) => {
-          const relevantDate =
-            a.remarks === "RESIGNED" ||
-            a.remarks === "TERMINATE" ||
-            a.remarks === "END OF CONTRACT"
-              ? a.dateResigned
-              : a.remarks === "APPLICANT"
-                ? a.createdAt
-                  ? new Date(a.createdAt)
-                  : null
-                : a.dateHired;
+          // Classify by status + remarks first; anything that doesn't fall
+          // into a valid category (e.g. remarks "Employed" but status
+          // "Inactive") is skipped entirely.
+          //
+          // Each category is placed on the graph by its most meaningful date,
+          // but falls back to createdAt so a record with a missing date is
+          // still counted. Without the fallback the graph totals come up short
+          // of the summary cards (the cards count every classified record,
+          // regardless of whether it has a date).
+          let key = null;
+          let relevantDate = null;
 
-          if (relevantDate instanceof Date && !isNaN(relevantDate)) {
+          if (isEmployed(a)) {
+            key = "employed";
+            relevantDate = toDate(a.dateHired) || toDate(a.createdAt);
+          } else if (isApplicant(a)) {
+            key = "applicant";
+            relevantDate = toDate(a.createdAt) || toDate(a.dateHired);
+          } else if (isResigned(a)) {
+            key = "resign";
+            relevantDate = toDate(a.dateResigned) || toDate(a.createdAt);
+          } else if (isTerminated(a)) {
+            key = "terminate";
+            relevantDate = toDate(a.dateResigned) || toDate(a.createdAt);
+          } else if (isEndOfContract(a)) {
+            key = "endContract";
+            relevantDate = toDate(a.dateResigned) || toDate(a.createdAt);
+          }
+
+          if (key && relevantDate) {
             const monthIndex = relevantDate.getMonth();
-
-            const key =
-              a.remarks === "RESIGNED"
-                ? "resign"
-                : a.remarks === "END OF CONTRACT"
-                  ? "endContract"
-                  : a.remarks.toLowerCase();
-
             if (monthCounts[monthIndex][key] !== undefined) {
               monthCounts[monthIndex][key]++;
             }
@@ -722,6 +774,12 @@ export default function Admin() {
         setLoading(false);
       }
     };
+
+    // Skip the StrictMode duplicate (same filters fired back-to-back),
+    // but allow a real filter change to refetch.
+    const fetchKey = `${company}|${selectedClient}|${year}|${isSPXUser}`;
+    if (lastFetchKey.current === fetchKey) return;
+    lastFetchKey.current = fetchKey;
 
     fetchSummary();
   }, [company, selectedClient, year, isSPXUser]);
@@ -833,6 +891,26 @@ export default function Admin() {
             margin: "0 auto",
           }}
         >
+          {/* HEADER */}
+          <Paper
+            elevation={0}
+            sx={{
+              p: 3,
+              mb: 3,
+              background:
+                "linear-gradient(135deg, #2e6385ff 0%, #0c2e3fff 100%)",
+              borderRadius: "14px",
+              color: "white",
+            }}
+          >
+            <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>
+              Dashboard
+            </Typography>
+            <Typography variant="body1" sx={{ opacity: 0.9 }}>
+              Workforce overview across companies, clients, outlets and hubs
+            </Typography>
+          </Paper>
+
           {/* FILTERS */}
           <Paper
             elevation={0}
@@ -1536,56 +1614,101 @@ export default function Admin() {
   );
 }
 
+function hexToRgba(hex, a) {
+  const h = (hex || "#000000").replace("#", "").slice(0, 6);
+  const r = parseInt(h.substring(0, 2), 16) || 0;
+  const g = parseInt(h.substring(2, 4), 16) || 0;
+  const b = parseInt(h.substring(4, 6), 16) || 0;
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
 function SummaryCard({ title, value, onClick, color }) {
+  const clickable = typeof onClick === "function";
+  const display =
+    typeof value === "number" ? value.toLocaleString() : (value ?? 0);
   return (
     <Paper
       onClick={onClick}
       elevation={0}
       sx={{
-        p: 3,
-        borderRadius: "12px",
-        textAlign: "center",
-        border: "1px solid #e0e0e0",
-        cursor: "pointer",
-        transition: "all 0.3s ease",
+        p: 2.5,
+        borderRadius: "14px",
+        border: "1px solid #e6e9ee",
+        cursor: clickable ? "pointer" : "default",
+        transition: "all 0.25s ease",
         position: "relative",
         overflow: "hidden",
+        backgroundColor: "#fff",
         "&::before": {
           content: '""',
           position: "absolute",
           top: 0,
           left: 0,
-          right: 0,
-          height: "4px",
+          bottom: 0,
+          width: "5px",
           backgroundColor: color,
         },
-        "&:hover": {
-          transform: "translateY(-4px)",
-          boxShadow: "0 8px 16px rgba(0,0,0,0.15)",
-        },
+        "&:hover": clickable
+          ? {
+              transform: "translateY(-3px)",
+              boxShadow: `0 10px 24px ${hexToRgba(color, 0.18)}`,
+              borderColor: hexToRgba(color, 0.4),
+            }
+          : {},
       }}
     >
-      <Typography
-        variant="h6"
+      <Box
         sx={{
-          fontWeight: 600,
-          color: "#666",
-          fontSize: "14px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
           mb: 1,
         }}
       >
-        {title}
-      </Typography>
+        <Typography
+          sx={{
+            fontWeight: 700,
+            color: "#64748b",
+            fontSize: "12px",
+            letterSpacing: "0.5px",
+            textTransform: "uppercase",
+          }}
+        >
+          {title}
+        </Typography>
+        <Box
+          sx={{
+            width: 10,
+            height: 10,
+            borderRadius: "50%",
+            backgroundColor: color,
+            flexShrink: 0,
+            boxShadow: `0 0 0 4px ${hexToRgba(color, 0.15)}`,
+          }}
+        />
+      </Box>
       <Typography
-        variant="h2"
         sx={{
-          fontWeight: 700,
-          color: color,
-          fontSize: "3rem",
+          fontWeight: 800,
+          color: "#1e293b",
+          fontSize: "2.4rem",
+          lineHeight: 1.1,
         }}
       >
-        {value}
+        {display}
       </Typography>
+      {clickable && (
+        <Typography
+          sx={{
+            mt: 0.5,
+            fontSize: "11px",
+            fontWeight: 600,
+            color: hexToRgba(color, 0.95),
+          }}
+        >
+          View details →
+        </Typography>
+      )}
     </Paper>
   );
 }

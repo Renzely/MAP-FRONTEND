@@ -450,10 +450,13 @@ function formatDate(dateStr) {
 function todayISO() {
   return new Date().toISOString().split("T")[0];
 }
+// O(1) hub lookup by name (built once) instead of scanning OUTLET_DATA per rider.
+const HUB_BY_NAME = new Map(
+  OUTLET_DATA.map((o) => [o.outlet.trim().toLowerCase(), o]),
+);
 function findHub(outletName) {
-  return OUTLET_DATA.find(
-    (o) => o.outlet.trim().toLowerCase() === outletName?.trim().toLowerCase(),
-  );
+  if (!outletName) return undefined;
+  return HUB_BY_NAME.get(outletName.trim().toLowerCase());
 }
 
 // ── Build assignment maps ─────────────────────────────────────────────────────
@@ -577,7 +580,7 @@ export default function SPXHubs() {
       setSidebarOpen(localStorage.getItem("sidebarOpen") === "true");
     check();
     window.addEventListener("storage", check);
-    const iv = setInterval(check, 100);
+    const iv = setInterval(check, 400);
     return () => {
       window.removeEventListener("storage", check);
       clearInterval(iv);
@@ -587,7 +590,7 @@ export default function SPXHubs() {
   const fetchAndApply = async () => {
     try {
       const { data } = await axios.get(
-        "https://api-map.bmphrc.com/get-merch-accounts",
+        "https://api-map.bmphrc.com/get-merch-accounts?clientAssigned=SPX EXPRESS&lite=1",
       );
       const { activeRiders, hubAssignments, coordAssignments, floatingRiders } =
         buildAssignmentMaps(data);
@@ -617,7 +620,11 @@ export default function SPXHubs() {
     fetchCoordinators();
   }, []);
 
+  const didInitialFetch = React.useRef(false);
   useEffect(() => {
+    // Fetch once (StrictMode double-invokes effects in dev).
+    if (didInitialFetch.current) return;
+    didInitialFetch.current = true;
     fetchAndApply();
   }, []);
 
