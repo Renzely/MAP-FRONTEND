@@ -9787,6 +9787,13 @@ function buildAssignmentMaps(allData) {
 
   const assignments = {};
 
+  // Build a name → outlet lookup ONCE so the per-account loops below are O(1)
+  // instead of scanning all ~1,200 outlets with .find() for every assignment.
+  const outletByName = new Map();
+  RUNTIME_OUTLETS.forEach((o) => {
+    if (!outletByName.has(o.outlet)) outletByName.set(o.outlet, o);
+  });
+
   // Map employed merchandisers
   merchandisers.forEach((emp) => {
     const names = new Set();
@@ -9798,7 +9805,7 @@ function buildAssignmentMaps(allData) {
       if (lat?.outletName) names.add(lat.outletName);
     }
     names.forEach((outletName) => {
-      const m = RUNTIME_OUTLETS.find((o) => o.outlet === outletName);
+      const m = outletByName.get(outletName);
       if (m) {
         assignments[m.id] = {
           employeeId: emp._id,
@@ -9840,7 +9847,7 @@ function buildAssignmentMaps(allData) {
       if (lat?.outletName) names.add(lat.outletName);
     }
     names.forEach((outletName) => {
-      const m = RUNTIME_OUTLETS.find((o) => o.outlet === outletName);
+      const m = outletByName.get(outletName);
       if (!m) return;
       if (assignments[m.id]) {
         assignments[m.id].incomingApplicantId = emp._id;
@@ -9884,7 +9891,7 @@ function buildAssignmentMaps(allData) {
   coordinators.forEach((emp) => {
     if (emp.outletsAssigned?.length > 0) {
       emp.outletsAssigned.forEach((outletName) => {
-        const m = RUNTIME_OUTLETS.find((o) => o.outlet === outletName);
+        const m = outletByName.get(outletName);
         if (m) {
           const safeKey = outletName.replace(/\./g, "_");
           coordAssignments[m.id] = {
@@ -10178,7 +10185,7 @@ export default function OutletList() {
       }
 
       const { data } = await axios.get(
-        "https://api-map.bmphrc.com/get-merch-accounts",
+        "https://api-map.bmphrc.com/get-merch-accounts?clientAssigned=ECOSSENTIAL FOODS CORP&lite=1",
       );
       const {
         merchandisers,
@@ -10199,7 +10206,13 @@ export default function OutletList() {
     }
   };
 
+  // Guard so the initial load fetches ONCE. React 18 StrictMode double-invokes
+  // effects in dev, which fired two get-merch-accounts calls that then competed
+  // for the Atlas free-tier and made both slow.
+  const didInitialFetch = React.useRef(false);
   useEffect(() => {
+    if (didInitialFetch.current) return;
+    didInitialFetch.current = true;
     fetchAndApply();
   }, []);
 

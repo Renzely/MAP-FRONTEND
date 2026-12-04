@@ -454,7 +454,7 @@ export default function AccountCreationEnhanced() {
     "SECURITY BANK": 13,
     UNIONBANK: 12,
     MARIBANK: 11,
-    "MAYA Savings": 12,
+    PayMaya: 12,
     "GoTyme Bank": 12,
   };
 
@@ -664,7 +664,7 @@ export default function AccountCreationEnhanced() {
       "SECURITY BANK": 13,
       UNIONBANK: 12,
       MARIBANK: 11,
-      "MAYA Savings": 12,
+      PayMaya: 12,
       "GoTyme Bank": 12,
     };
 
@@ -1895,7 +1895,7 @@ export default function AccountCreationEnhanced() {
                           </MenuItem>
                           <MenuItem value="UNIONBANK">UNIONBANK</MenuItem>
                           <MenuItem value="MARIBANK">MARIBANK</MenuItem>
-                          <MenuItem value="MAYA Savings">MAYA Savings</MenuItem>
+                          <MenuItem value="PayMaya">PayMaya</MenuItem>
                           <MenuItem value="GoTyme Bank">GoTyme Bank</MenuItem>
                           <MenuItem value="BPI Direct BanKo">
                             BPI Direct BanKo
