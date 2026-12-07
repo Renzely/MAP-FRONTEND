@@ -8125,7 +8125,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO GRAND - CARCAR",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "GENTRADE/BROLLEE",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1008,
@@ -8245,7 +8245,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO METRO - COLON-2",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "BROLLEE",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1023,
