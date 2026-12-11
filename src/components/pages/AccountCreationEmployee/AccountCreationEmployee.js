@@ -1992,7 +1992,9 @@ export default function AccountCreationEnhanced() {
                           </MenuItem>
                           <MenuItem value="UNIONBANK">UNIONBANK</MenuItem>
                           <MenuItem value="MARIBANK">MARIBANK</MenuItem>
-                          <MenuItem value="PayMaya">PayMaya</MenuItem>
+                          <MenuItem value="MAYA PHILIPPINES">
+                            MAYA PHILIPPINES
+                          </MenuItem>
                           <MenuItem value="GoTyme Bank">GoTyme Bank</MenuItem>
                           <MenuItem value="BPI Direct BanKo">
                             BPI Direct BanKo
