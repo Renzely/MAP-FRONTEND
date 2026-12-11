@@ -19,6 +19,7 @@ import {
   Card,
   CardContent,
   FormHelperText,
+  LinearProgress,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
@@ -27,6 +28,11 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DescriptionIcon from "@mui/icons-material/Description";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DeleteIcon from "@mui/icons-material/Delete";
+import BusinessIcon from "@mui/icons-material/Business";
+import PersonIcon from "@mui/icons-material/Person";
+import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
+import WorkIcon from "@mui/icons-material/Work";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import { Autocomplete } from "@mui/material";
 import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -35,6 +41,66 @@ import axios from "axios";
 import Topbar from "../../topbar/Topbar";
 import Sidebar from "../../sidebar/Sidebar";
 import "./AccountCreationEmployee.css";
+
+// Required-field lists shared by validation AND the header progress bar so the
+// two never drift apart.
+const REQUIRED_APPLICANT = [
+  "company",
+  "status",
+  "remarks",
+  "clientAssigned",
+  "firstName",
+  "lastName",
+  "contact",
+  "birthday",
+  "position",
+  "homeAddress",
+  "modeOfDisbursement",
+  "accountNumber",
+];
+const REQUIRED_REGULAR = [
+  "company",
+  "status",
+  "remarks",
+  "firstName",
+  "lastName",
+  "modeOfDisbursement",
+  "accountNumber",
+  "contact",
+  "birthday",
+  "position",
+  "dateHired",
+  "homeAddress",
+  "clientAssigned",
+  "silBalance",
+];
+
+// Reusable section header: an icon badge + title, used by every form section.
+function SectionHeader({ icon, title }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 3 }}>
+      <Box
+        sx={{
+          width: 40,
+          height: 40,
+          borderRadius: 2,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%)",
+          color: "white",
+          boxShadow: "0 4px 10px rgba(44,82,130,0.3)",
+          flexShrink: 0,
+        }}
+      >
+        {icon}
+      </Box>
+      <Typography variant="h6" sx={{ fontWeight: 700, color: "#1e3a5f" }}>
+        {title}
+      </Typography>
+    </Box>
+  );
+}
 
 export default function AccountCreationEnhanced() {
   const adminFullName = localStorage.getItem("adminFullName");
@@ -57,7 +123,14 @@ export default function AccountCreationEnhanced() {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [uploadedImageUrls, setUploadedImageUrls] = useState([]);
+  const [dragActive, setDragActive] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Max upload size per file (10 MB). Drag-dropped files bypass the picker's
+  // `accept` filter, so this guard + the type check in handleFileUpload are
+  // what actually keep bad files out.
+  const MAX_FILE_SIZE = 10 * 1024 * 1024;
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -454,7 +527,7 @@ export default function AccountCreationEnhanced() {
     "SECURITY BANK": 13,
     UNIONBANK: 12,
     MARIBANK: 11,
-    PayMaya: 12,
+    "MAYA PHILIPPINES": 11,
     "GoTyme Bank": 12,
   };
 
@@ -559,6 +632,17 @@ export default function AccountCreationEnhanced() {
 
   const isApplicant = formData.status === "Applicant";
 
+  // Live form-completion % for the header progress bar. Mirrors the required
+  // set used in validation (incl. the TBA account-number exemption).
+  const activeRequired = isApplicant ? REQUIRED_APPLICANT : REQUIRED_REGULAR;
+  const filledRequired = activeRequired.filter((f) => {
+    if (f === "accountNumber" && formData.modeOfDisbursement === "TBA")
+      return true;
+    const v = formData[f];
+    return v !== null && v !== undefined && v.toString().trim() !== "";
+  }).length;
+  const completion = Math.round((filledRequired / activeRequired.length) * 100);
+
   const CLIENT_VALIDATION = {
     "SPX EXPRESS": { region: true, outlet: true, outletLabel: "Hub" },
     "ECOSSENTIAL FOODS CORP": {
@@ -572,37 +656,7 @@ export default function AccountCreationEnhanced() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const requiredFields = isApplicant
-      ? [
-          "company",
-          "status",
-          "remarks",
-          "clientAssigned",
-          "firstName",
-          "lastName",
-          "contact",
-          "birthday",
-          "position",
-          "homeAddress",
-          "modeOfDisbursement",
-          "accountNumber",
-        ]
-      : [
-          "company",
-          "status",
-          "remarks",
-          "firstName",
-          "lastName",
-          "modeOfDisbursement",
-          "accountNumber",
-          "contact",
-          "birthday",
-          "position",
-          "dateHired",
-          "homeAddress",
-          "clientAssigned",
-          "silBalance",
-        ];
+    const requiredFields = isApplicant ? REQUIRED_APPLICANT : REQUIRED_REGULAR;
 
     const errors = {};
 
@@ -664,7 +718,7 @@ export default function AccountCreationEnhanced() {
       "SECURITY BANK": 13,
       UNIONBANK: 12,
       MARIBANK: 11,
-      PayMaya: 12,
+      "MAYA PHILIPPINES": 11,
       "GoTyme Bank": 12,
     };
 
@@ -759,6 +813,7 @@ export default function AccountCreationEnhanced() {
     };
 
     // ---------------- Submit to Backend ----------------
+    setIsSubmitting(true);
     try {
       const response = await axios.post(
         "https://api-map.bmphrc.com/create-merch-account",
@@ -814,6 +869,8 @@ export default function AccountCreationEnhanced() {
         message: "Failed to create account. Please try again.",
         severity: "error",
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -837,6 +894,16 @@ export default function AccountCreationEnhanced() {
         open: true,
         message:
           "Invalid file type. Please upload images, PDF, or Word files only.",
+        severity: "error",
+      });
+      return;
+    }
+
+    // Reject files that are too large before attempting the S3 upload.
+    if (file.size > MAX_FILE_SIZE) {
+      setSnackbar({
+        open: true,
+        message: `"${file.name}" is too large. Maximum file size is 10 MB.`,
         severity: "error",
       });
       return;
@@ -894,6 +961,34 @@ export default function AccountCreationEnhanced() {
       });
     } finally {
       setUploading(false);
+    }
+  };
+
+  // Shared entry point for both the file picker and drag-and-drop.
+  const processFiles = (fileList) => {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    setSelectedFiles((prev) => [...prev, ...files]);
+    files.forEach((file) => handleFileUpload(file));
+  };
+
+  // Drag-and-drop handlers for the upload dropzone.
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer?.files?.length) {
+      processFiles(e.dataTransfer.files);
     }
   };
 
@@ -969,7 +1064,7 @@ export default function AccountCreationEnhanced() {
               >
                 <PersonAddIcon sx={{ fontSize: 40 }} />
               </Box>
-              <Box>
+              <Box sx={{ flexGrow: 1 }}>
                 <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
                   Employee Registration
                 </Typography>
@@ -977,6 +1072,38 @@ export default function AccountCreationEnhanced() {
                   Create and manage employee accounts
                 </Typography>
               </Box>
+            </Box>
+
+            {/* Form completion progress */}
+            <Box sx={{ mt: 3 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  mb: 1,
+                }}
+              >
+                <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                  Required fields completed
+                </Typography>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  {completion}%
+                </Typography>
+              </Box>
+              <LinearProgress
+                variant="determinate"
+                value={completion}
+                sx={{
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: "rgba(255,255,255,0.25)",
+                  "& .MuiLinearProgress-bar": {
+                    borderRadius: 4,
+                    backgroundColor: completion === 100 ? "#34d399" : "#ffffff",
+                  },
+                }}
+              />
             </Box>
           </Paper>
 
@@ -1000,33 +1127,23 @@ export default function AccountCreationEnhanced() {
               <Card
                 elevation={0}
                 sx={{
-                  mb: 4,
-                  backgroundColor: "#f8fafc",
+                  mb: 3,
+                  borderRadius: 3,
+                  backgroundColor: "#ffffff",
                   border: "1px solid #e2e8f0",
+                  boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+                  transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+                  "&:hover": {
+                    boxShadow: "0 6px 18px rgba(15,23,42,0.08)",
+                    borderColor: "#cbd5e1",
+                  },
                 }}
               >
                 <CardContent>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 3,
-                      color: "#1e3a5f",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 24,
-                        backgroundColor: "#2c5282",
-                        borderRadius: 1,
-                      }}
-                    />
-                    Company & Employment Information
-                  </Typography>
+                  <SectionHeader
+                    icon={<BusinessIcon />}
+                    title="Company & Employment Information"
+                  />
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={3}>
                       <FormControl fullWidth size="small">
@@ -1155,8 +1272,14 @@ export default function AccountCreationEnhanced() {
                         fullWidth
                         size="small"
                         value={formData.employeeNo}
+                        onKeyDown={(e) => {
+                          if (e.key === " ") e.preventDefault();
+                        }}
                         onChange={(e) =>
-                          handleChange("employeeNo", e.target.value)
+                          handleChange(
+                            "employeeNo",
+                            e.target.value.replace(/\s/g, ""),
+                          )
                         }
                         error={!!formErrors.employeeNo}
                         helperText={formErrors.employeeNo}
@@ -1170,8 +1293,14 @@ export default function AccountCreationEnhanced() {
                           fullWidth
                           size="small"
                           value={formData.riderid}
+                          onKeyDown={(e) => {
+                            if (e.key === " ") e.preventDefault();
+                          }}
                           onChange={(e) =>
-                            handleChange("riderid", e.target.value)
+                            handleChange(
+                              "riderid",
+                              e.target.value.replace(/\s/g, ""),
+                            )
                           }
                           error={!!formErrors.riderid}
                           helperText={formErrors.riderid}
@@ -1263,33 +1392,23 @@ export default function AccountCreationEnhanced() {
               <Card
                 elevation={0}
                 sx={{
-                  mb: 4,
-                  backgroundColor: "#f8fafc",
+                  mb: 3,
+                  borderRadius: 3,
+                  backgroundColor: "#ffffff",
                   border: "1px solid #e2e8f0",
+                  boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+                  transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+                  "&:hover": {
+                    boxShadow: "0 6px 18px rgba(15,23,42,0.08)",
+                    borderColor: "#cbd5e1",
+                  },
                 }}
               >
                 <CardContent>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 3,
-                      color: "#1e3a5f",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 24,
-                        backgroundColor: "#2c5282",
-                        borderRadius: 1,
-                      }}
-                    />
-                    Personal Information
-                  </Typography>
+                  <SectionHeader
+                    icon={<PersonIcon />}
+                    title="Personal Information"
+                  />
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={3}>
                       <TextField
@@ -1299,7 +1418,7 @@ export default function AccountCreationEnhanced() {
                         value={formData.lastName}
                         onChange={(e) => {
                           const value = e.target.value.replace(
-                            /[^A-Za-zÑñ\s-]/g,
+                            /[^A-Za-zÑñ-]/g,
                             "",
                           );
                           handleChange("lastName", value);
@@ -1316,7 +1435,7 @@ export default function AccountCreationEnhanced() {
                         value={formData.firstName}
                         onChange={(e) => {
                           const value = e.target.value.replace(
-                            /[^A-Za-zÑñ\s-]/g,
+                            /[^A-Za-zÑñ-]/g,
                             "",
                           );
                           handleChange("firstName", value);
@@ -1371,13 +1490,13 @@ export default function AccountCreationEnhanced() {
                     </Grid>
                     <Grid item xs={12} md={3}>
                       <TextField
-                        label="Middle Name"
+                        label="Middle Name (Optional)"
                         fullWidth
                         size="small"
                         value={formData.middleName}
                         onChange={(e) => {
                           const value = e.target.value.replace(
-                            /[^A-Za-zÑñ\s-]/g,
+                            /[^A-Za-zÑñ-]/g,
                             "",
                           );
                           handleChange("middleName", value);
@@ -1418,7 +1537,15 @@ export default function AccountCreationEnhanced() {
                         fullWidth
                         size="small"
                         value={formData.email}
-                        onChange={(e) => handleChange("email", e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === " ") e.preventDefault();
+                        }}
+                        onChange={(e) =>
+                          handleChange(
+                            "email",
+                            e.target.value.replace(/\s/g, ""),
+                          )
+                        }
                         error={!!formErrors.email}
                         helperText={formErrors.email}
                       />
@@ -1511,33 +1638,23 @@ export default function AccountCreationEnhanced() {
               <Card
                 elevation={0}
                 sx={{
-                  mb: 4,
-                  backgroundColor: "#f8fafc",
+                  mb: 3,
+                  borderRadius: 3,
+                  backgroundColor: "#ffffff",
                   border: "1px solid #e2e8f0",
+                  boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+                  transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+                  "&:hover": {
+                    boxShadow: "0 6px 18px rgba(15,23,42,0.08)",
+                    borderColor: "#cbd5e1",
+                  },
                 }}
               >
                 <CardContent>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 3,
-                      color: "#1e3a5f",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 24,
-                        backgroundColor: "#2c5282",
-                        borderRadius: 1,
-                      }}
-                    />
-                    Government IDs (Optional)
-                  </Typography>
+                  <SectionHeader
+                    icon={<AssignmentIndIcon />}
+                    title="Government IDs (Optional)"
+                  />
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={3}>
                       <TextField
@@ -1686,33 +1803,23 @@ export default function AccountCreationEnhanced() {
               <Card
                 elevation={0}
                 sx={{
-                  mb: 4,
-                  backgroundColor: "#f8fafc",
+                  mb: 3,
+                  borderRadius: 3,
+                  backgroundColor: "#ffffff",
                   border: "1px solid #e2e8f0",
+                  boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+                  transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+                  "&:hover": {
+                    boxShadow: "0 6px 18px rgba(15,23,42,0.08)",
+                    borderColor: "#cbd5e1",
+                  },
                 }}
               >
                 <CardContent>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 3,
-                      color: "#1e3a5f",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 24,
-                        backgroundColor: "#2c5282",
-                        borderRadius: 1,
-                      }}
-                    />
-                    Employment Details
-                  </Typography>
+                  <SectionHeader
+                    icon={<WorkIcon />}
+                    title="Employment Details"
+                  />
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={3}>
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -1833,33 +1940,23 @@ export default function AccountCreationEnhanced() {
               <Card
                 elevation={0}
                 sx={{
-                  mb: 4,
-                  backgroundColor: "#f8fafc",
+                  mb: 3,
+                  borderRadius: 3,
+                  backgroundColor: "#ffffff",
                   border: "1px solid #e2e8f0",
+                  boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+                  transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+                  "&:hover": {
+                    boxShadow: "0 6px 18px rgba(15,23,42,0.08)",
+                    borderColor: "#cbd5e1",
+                  },
                 }}
               >
                 <CardContent>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 3,
-                      color: "#1e3a5f",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 24,
-                        backgroundColor: "#2c5282",
-                        borderRadius: 1,
-                      }}
-                    />
-                    Bank Account Details
-                  </Typography>
+                  <SectionHeader
+                    icon={<AccountBalanceIcon />}
+                    title="Bank Account Details"
+                  />
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={6}>
                       <FormControl fullWidth size="small">
@@ -1962,43 +2059,40 @@ export default function AccountCreationEnhanced() {
               <Card
                 elevation={0}
                 sx={{
-                  mb: 4,
-                  backgroundColor: "#f8fafc",
+                  mb: 3,
+                  borderRadius: 3,
+                  backgroundColor: "#ffffff",
                   border: "1px solid #e2e8f0",
+                  boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
+                  transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+                  "&:hover": {
+                    boxShadow: "0 6px 18px rgba(15,23,42,0.08)",
+                    borderColor: "#cbd5e1",
+                  },
                 }}
               >
                 <CardContent>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 3,
-                      color: "#1e3a5f",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 24,
-                        backgroundColor: "#2c5282",
-                        borderRadius: 1,
-                      }}
-                    />
-                    Document Upload
-                  </Typography>
+                  <SectionHeader
+                    icon={<CloudUploadIcon />}
+                    title="Document Upload"
+                  />
 
                   <Box
+                    onDragEnter={handleDrag}
+                    onDragOver={handleDrag}
+                    onDragLeave={handleDrag}
+                    onDrop={handleDrop}
                     sx={{
-                      border: "2px dashed #cbd5e1",
+                      border: dragActive
+                        ? "2px solid #2c5282"
+                        : "2px dashed #cbd5e1",
                       borderRadius: 2,
                       p: 4,
                       textAlign: "center",
-                      backgroundColor: "white",
+                      backgroundColor: dragActive ? "#eef4fb" : "white",
                       cursor: "pointer",
-                      transition: "all 0.3s",
+                      transition: "all 0.2s ease",
+                      transform: dragActive ? "scale(1.01)" : "none",
                       "&:hover": {
                         borderColor: "#2c5282",
                         backgroundColor: "#f8fafc",
@@ -2006,26 +2100,41 @@ export default function AccountCreationEnhanced() {
                     }}
                   >
                     <input
+                      ref={fileInputRef}
                       type="file"
                       accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       multiple
                       style={{ display: "none" }}
                       id="file-upload"
                       onChange={(e) => {
-                        const files = Array.from(e.target.files);
-                        setSelectedFiles(files);
-                        files.forEach((file) => handleFileUpload(file));
+                        processFiles(e.target.files);
+                        // reset so selecting the same file again still fires
+                        e.target.value = "";
                       }}
                     />
                     <label htmlFor="file-upload" style={{ cursor: "pointer" }}>
                       <CloudUploadIcon
-                        sx={{ fontSize: 48, color: "#64748b", mb: 2 }}
+                        sx={{
+                          fontSize: 48,
+                          color: dragActive ? "#2c5282" : "#64748b",
+                          mb: 2,
+                          transition: "color 0.2s ease",
+                        }}
                       />
-                      <Typography variant="body1" sx={{ mb: 1 }}>
-                        Click to upload or drag and drop
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          mb: 1,
+                          fontWeight: dragActive ? 700 : 400,
+                          color: dragActive ? "#2c5282" : "inherit",
+                        }}
+                      >
+                        {dragActive
+                          ? "Drop files here"
+                          : "Click to upload or drag and drop"}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        Upload documents (Images, PDF, or Word files)
+                        Images, PDF, or Word files · up to 10 MB each
                       </Typography>
                     </label>
                   </Box>
@@ -2074,7 +2183,22 @@ export default function AccountCreationEnhanced() {
               </Card>
 
               {/* Submit Button */}
-              <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 2,
+                  position: "sticky",
+                  bottom: 0,
+                  mt: 2,
+                  py: 2,
+                  px: 1,
+                  backgroundColor: "rgba(255,255,255,0.92)",
+                  backdropFilter: "blur(6px)",
+                  borderTop: "1px solid #e2e8f0",
+                  zIndex: 2,
+                }}
+              >
                 <Button
                   variant="outlined"
                   size="large"
@@ -2099,6 +2223,7 @@ export default function AccountCreationEnhanced() {
                   type="submit"
                   variant="contained"
                   size="large"
+                  disabled={isSubmitting || uploading}
                   sx={{
                     px: 4,
                     background:
@@ -2107,9 +2232,17 @@ export default function AccountCreationEnhanced() {
                       background:
                         "linear-gradient(135deg, #1a2f4d 0%, #234167 100%)",
                     },
+                    "&.Mui-disabled": {
+                      background: "#94a3b8",
+                      color: "white",
+                    },
                   }}
                 >
-                  Create Employee Account
+                  {isSubmitting
+                    ? "Creating..."
+                    : uploading
+                      ? "Uploading files..."
+                      : "Create Employee Account"}
                 </Button>
               </Box>
             </Box>

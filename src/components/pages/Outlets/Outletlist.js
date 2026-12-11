@@ -5813,7 +5813,7 @@ export const OUTLET_DATA = [
     outlet: "WALTERMART SUPERMARKET, INC. - PAMPANGA",
     accountSupervisor: "CASERES, JAYSON",
     adp: "WALTERMART",
-    payrollAccount: "",
+    payrollAccount: "BALANCE",
   },
   {
     id: 719,
@@ -5869,7 +5869,7 @@ export const OUTLET_DATA = [
     outlet: "WALTERMART SUPERMARKET, INC- PORAC",
     accountSupervisor: "CASERES, JAYSON",
     adp: "WALTERMART",
-    payrollAccount: "",
+    payrollAccount: "BALANCE",
   },
   {
     id: 726,
@@ -7445,7 +7445,7 @@ export const OUTLET_DATA = [
     outlet: "PUREGOLD PRICE CLUB - STA ROSA GATEWAY",
     accountSupervisor: "ZABALLA, FERCEY",
     adp: "ROBINSONS",
-    payrollAccount: "",
+    payrollAccount: "PUREGOLD",
   },
   {
     id: 923,
@@ -7453,7 +7453,7 @@ export const OUTLET_DATA = [
     outlet: "PUREGOLD PRICE CLUB - DIVIMART SAN PABLO",
     accountSupervisor: "ZABALLA, FERCEY",
     adp: "ROBINSONS",
-    payrollAccount: "",
+    payrollAccount: "PUREGOLD",
   },
   {
     id: 924,
@@ -7713,7 +7713,7 @@ export const OUTLET_DATA = [
   },
   {
     id: 956,
-    region: "REGION 6",
+    region: "REGION 7",
     outlet: "PUREGOLD - CANLAON",
     accountSupervisor: "DOBLE, RYAN",
     adp: "PUREGOLD",
@@ -8053,7 +8053,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO CAPITAL - CASUNTINGAN",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 999,
@@ -8085,7 +8085,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO CAPITAL - SAVER'SMART BASAK",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1003,
@@ -8277,7 +8277,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO METRO -TANKE",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1027,
@@ -8325,7 +8325,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO SAVER'SMART - BACAYAN",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1033,
@@ -8333,7 +8333,7 @@ export const OUTLET_DATA = [
     outlet: "GAISANO SAVER'SMART - T.PADILLA",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1034,
@@ -8749,7 +8749,7 @@ export const OUTLET_DATA = [
     outlet: "SUPER METRO - CARCAR",
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1086,
@@ -8813,7 +8813,7 @@ export const OUTLET_DATA = [
     outlet: "RS BELLEMAR PANGLAO BOHOL",
     accountSupervisor: "DOBLE, RYAN",
     adp: "ROBINSONS",
-    payrollAccount: "",
+    payrollAccount: "ROBINSONS",
   },
   {
     id: 1094,
@@ -9037,7 +9037,7 @@ export const OUTLET_DATA = [
     outlet: "GEN TRADE - PALANA STORE",
     accountSupervisor: "DOBLE, RYAN",
     adp: "GENTRADE",
-    payrollAccount: "",
+    payrollAccount: "GENTRADE",
   },
   {
     id: 1122,
@@ -9640,6 +9640,22 @@ export const OUTLET_DATA = [
     accountSupervisor: "CASERES, JAYSON",
     adp: "PUREGOLD",
     payrollAccount: "PUREGOLD",
+  },
+  {
+    id: 1197,
+    region: "REGION 4A",
+    outlet: "PUREGOLD PRICE CLUB - ROXAS PALAWAN",
+    accountSupervisor: "ZABALLA, FERCEY",
+    adp: "PUREGOLD",
+    payrollAccount: "PUREGOLD",
+  },
+  {
+    id: 1198,
+    region: "REGION 4A",
+    outlet: "PUREGOLD PRICE CLUB - PUERTO PRINCESA",
+    accountSupervisor: "ZABALLA, FERCEY",
+    adp: "PUREGOLD",
+    payrollAccount: "ROBINSONS",
   },
 ];
 
