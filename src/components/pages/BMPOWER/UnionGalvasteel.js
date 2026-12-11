@@ -579,7 +579,14 @@ export default function BmpowerHO() {
       align: "center",
     },
     { field: "lastName", headerName: "Last Name", width: 150 },
-    { field: "firstName", headerName: "First Name", width: 150 },
+    {
+      field: "firstName",
+      headerName: "First Name",
+      width: 160,
+      // Show the suffix together with the first name (e.g. "Juan Jr.").
+      valueGetter: (value, row) =>
+        `${row?.firstName || ""}${row?.suffix ? ` ${row.suffix}` : ""}`.trim(),
+    },
     { field: "middleName", headerName: "Middle Name", width: 150 },
     {
       field: "birthday",
@@ -1143,9 +1150,42 @@ export default function BmpowerHO() {
                                 })
                               }
                               InputProps={{ readOnly: !isEditing }}
+                              variant="outlined"
                             />
                           </Grid>
-                          <Grid item xs={12} sm={6}>
+                          <Grid item xs={12} sm={4}>
+                            {isEditing ? (
+                              <FormControl fullWidth>
+                                <InputLabel>Suffix</InputLabel>
+                                <Select
+                                  value={selectedEmployee.suffix || ""}
+                                  label="Suffix"
+                                  onChange={(e) =>
+                                    setSelectedEmployee({
+                                      ...selectedEmployee,
+                                      suffix: e.target.value,
+                                    })
+                                  }
+                                >
+                                  <MenuItem value="">None</MenuItem>
+                                  <MenuItem value="Jr.">Jr.</MenuItem>
+                                  <MenuItem value="Sr.">Sr.</MenuItem>
+                                  <MenuItem value="II">II</MenuItem>
+                                  <MenuItem value="III">III</MenuItem>
+                                  <MenuItem value="IV">IV</MenuItem>
+                                </Select>
+                              </FormControl>
+                            ) : (
+                              <TextField
+                                label="Suffix"
+                                fullWidth
+                                value={selectedEmployee.suffix || ""}
+                                InputProps={{ readOnly: true }}
+                                variant="outlined"
+                              />
+                            )}
+                          </Grid>
+                          <Grid item xs={12} sm={4}>
                             <TextField
                               label="Birthday"
                               fullWidth
@@ -1170,7 +1210,8 @@ export default function BmpowerHO() {
                               InputLabelProps={{ shrink: true }}
                             />
                           </Grid>
-                          <Grid item xs={12} sm={6}>
+
+                          <Grid item xs={12} sm={4}>
                             <TextField
                               label="Age"
                               fullWidth
@@ -1995,7 +2036,7 @@ export default function BmpowerHO() {
                                   "SECURITY BANK": 13,
                                   METROBANK: 13,
                                   CHINABANK: 12,
-                                  PayMaya: 12,
+                                  "MAYA PHILIPPINES": 11,
                                   "GoTyme Bank": 12,
                                   "BPI Direct BanKo": 12,
                                   "BPI Savings": 10,
@@ -2034,7 +2075,7 @@ export default function BmpowerHO() {
                                         "SECURITY BANK": 13,
                                         METROBANK: 13,
                                         CHINABANK: 12,
-                                        PayMaya: 12,
+                                        "MAYA PHILIPPINES": 11,
                                         "GoTyme Bank": 12,
                                         "BPI Direct BanKo": 12,
                                         "BPI Savings": 10,
