@@ -1418,7 +1418,7 @@ export default function AccountCreationEnhanced() {
                         value={formData.lastName}
                         onChange={(e) => {
                           const value = e.target.value.replace(
-                            /[^A-Za-zÑñ-]/g,
+                            /[^A-Za-zÑñ\s-]/g,
                             "",
                           );
                           handleChange("lastName", value);
@@ -1435,7 +1435,7 @@ export default function AccountCreationEnhanced() {
                         value={formData.firstName}
                         onChange={(e) => {
                           const value = e.target.value.replace(
-                            /[^A-Za-zÑñ-]/g,
+                            /[^A-Za-zÑñ\s-]/g,
                             "",
                           );
                           handleChange("firstName", value);
@@ -1496,7 +1496,7 @@ export default function AccountCreationEnhanced() {
                         value={formData.middleName}
                         onChange={(e) => {
                           const value = e.target.value.replace(
-                            /[^A-Za-zÑñ-]/g,
+                            /[^A-Za-zÑñ\s-]/g,
                             "",
                           );
                           handleChange("middleName", value);
@@ -1992,7 +1992,9 @@ export default function AccountCreationEnhanced() {
                           </MenuItem>
                           <MenuItem value="UNIONBANK">UNIONBANK</MenuItem>
                           <MenuItem value="MARIBANK">MARIBANK</MenuItem>
-                          <MenuItem value="PayMaya">PayMaya</MenuItem>
+                          <MenuItem value="MAYA PHILIPPINES">
+                            MAYA PHILIPPINES
+                          </MenuItem>
                           <MenuItem value="GoTyme Bank">GoTyme Bank</MenuItem>
                           <MenuItem value="BPI Direct BanKo">
                             BPI Direct BanKo

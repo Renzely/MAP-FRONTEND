@@ -2044,7 +2044,9 @@ export default function BmpowerHO() {
                                     UNIONBANK
                                   </MenuItem>
                                   <MenuItem value="MARIBANK">MARIBANK</MenuItem>
-                                  <MenuItem value="PayMaya">PayMaya</MenuItem>
+                                  <MenuItem value="MAYA PHILIPPINES">
+                                    MAYA PHILIPPINES
+                                  </MenuItem>
                                   <MenuItem value="GoTyme Bank">
                                     GoTyme Bank
                                   </MenuItem>

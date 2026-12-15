@@ -1905,7 +1905,7 @@ export default function BmpowerHO() {
                                     "SECURITY BANK",
                                     "UNIONBANK",
                                     "MARIBANK",
-                                    "PayMaya",
+                                    "MAYA PHILIPPINES",
                                     "GoTyme Bank",
                                     "BPI Savings",
                                     "BPI Direct BanKo",
