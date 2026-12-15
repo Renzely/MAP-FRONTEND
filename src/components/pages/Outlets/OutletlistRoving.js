@@ -9654,6 +9654,14 @@ export const OUTLET_DATA = [
     adp: "PUREGOLD",
     payrollAccount: "ROBINSONS",
   },
+  {
+    id: 1199,
+    region: "REGION 8",
+    outlet: "PUREGOLD PRICE CLUB - CATARMAN",
+    accountSupervisor: "DOBLE, RYAN",
+    adp: "PUREGOLD",
+    payrollAccount: "PUREGOLD",
+  },
 ];
 
 // Base outlets stay fixed above. Slots ("- 2"/"- 3") added by Account Supervisors
