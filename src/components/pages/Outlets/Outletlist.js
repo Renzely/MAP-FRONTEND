@@ -10763,7 +10763,12 @@ export default function OutletList() {
       const a = outletAssignments[outlet.id];
       const c = coordinatorAssignments[outlet.id];
       const merch = a
-        ? [a.lastName, a.firstName, a.suffix]
+        ? [
+            a.lastName,
+            [a.firstName, a.suffix]
+              .filter((x) => x && String(x).trim() !== "")
+              .join(" "),
+          ]
             .filter((x) => x && String(x).trim() !== "")
             .join(", ")
         : "";
