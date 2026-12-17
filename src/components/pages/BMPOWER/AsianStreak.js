@@ -2047,6 +2047,7 @@ export default function BmpowerHO() {
                                   <MenuItem value="MAYA PHILIPPINES">
                                     MAYA PHILIPPINES
                                   </MenuItem>
+                                  <MenuItem value="PAYMAYA"></MenuItem>
                                   <MenuItem value="GoTyme Bank">
                                     GoTyme Bank
                                   </MenuItem>
@@ -2096,6 +2097,7 @@ export default function BmpowerHO() {
                                   METROBANK: 13,
                                   CHINABANK: 12,
                                   "MAYA PHILIPPINES": 11,
+                                  PAYMAYA: 11,
                                   "GoTyme Bank": 12,
                                   "BPI Direct BanKo": 12,
                                   "BPI Savings": 10,
@@ -2136,6 +2138,7 @@ export default function BmpowerHO() {
                                         METROBANK: 13,
                                         CHINABANK: 12,
                                         "MAYA PHILIPPINES": 11,
+                                        PAYMAYA: 11,
                                         "GoTyme Bank": 12,
                                         "BPI Direct BanKo": 12,
                                         "BPI Savings": 10,
