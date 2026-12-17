@@ -9464,15 +9464,6 @@ export const OUTLET_DATA = [
     adp: "BROLLEE",
     payrollAccount: "GENTRADE",
   },
-
-  {
-    id: 1185,
-    region: "REGION 7",
-    outlet: "METRO MAJI",
-    accountSupervisor: "DOBLE, RYAN",
-    adp: "BROLLEE",
-    payrollAccount: "GENTRADE",
-  },
   {
     id: 1186,
     region: "REGION 7",
