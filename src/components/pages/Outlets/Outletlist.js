@@ -9312,14 +9312,6 @@ export const OUTLET_DATA = [
     payrollAccount: "PUREGOLD",
   },
   {
-    id: 1165,
-    region: "REGION 11",
-    outlet: "ROBINSON EASYMART - ACACIA",
-    accountSupervisor: "DOBLE, RYAN",
-    adp: "ROBINSONS",
-    payrollAccount: "ROBINSONS",
-  },
-  {
     id: 1166,
     region: "REGION 11",
     outlet: "ROBINSON EASYMART - DAMOSA",
@@ -9520,14 +9512,6 @@ export const OUTLET_DATA = [
     accountSupervisor: "DOBLE, RYAN",
     adp: "BROLLEE",
     payrollAccount: "GENTRADE",
-  },
-  {
-    id: 1191,
-    region: "REGION 10",
-    outlet: "PUREGOLD PRICE CLUB - DAVAO LANANG",
-    accountSupervisor: "DOBLE, RYAN",
-    adp: "PUREGOLD",
-    payrollAccount: "PUREGOLD",
   },
   {
     id: 1192,

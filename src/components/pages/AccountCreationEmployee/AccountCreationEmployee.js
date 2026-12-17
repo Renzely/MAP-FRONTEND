@@ -528,6 +528,7 @@ export default function AccountCreationEnhanced() {
     UNIONBANK: 12,
     MARIBANK: 11,
     "MAYA PHILIPPINES": 11,
+    PAYMAYA: 11,
     "GoTyme Bank": 12,
   };
 
@@ -719,6 +720,7 @@ export default function AccountCreationEnhanced() {
       UNIONBANK: 12,
       MARIBANK: 11,
       "MAYA PHILIPPINES": 11,
+      PAYMAYA: 11,
       "GoTyme Bank": 12,
     };
 
