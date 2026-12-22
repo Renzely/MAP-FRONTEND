@@ -47,6 +47,7 @@ import AccountCreationProfile from "./components/pages/AccountCreationProfilecli
 import ViewClientProfile from "./components/pages/ViewClientProfile/ViewClientProfile";
 import OutletList from "./components/pages/Outlets/Outletlist";
 import OutletListRoving from "./components/pages/Outlets/OutletlistRoving";
+import CoordinatorRoving from "./components/pages/Outlets/CoordinatorRoving";
 import SPXHub from "./components/pages/Outlets/SPXHub";
 import ProtectedRoute from "./components/landingPage/ProtectedRoute";
 
@@ -84,6 +85,10 @@ function App() {
           <Route path="/view-clientProfile" element={<ViewClientProfile />} />
           <Route path="/view-Outletlist" element={<OutletList />} />
           <Route path="/view-OutletlistRoving" element={<OutletListRoving />} />
+          <Route
+            path="/view-CoordinatorRoving"
+            element={<CoordinatorRoving />}
+          />
           <Route path="/view-spxhubs" element={<SPXHub />} />
 
           {/* BMPOWER */}

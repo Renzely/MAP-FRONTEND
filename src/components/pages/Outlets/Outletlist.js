@@ -6117,7 +6117,7 @@ export const OUTLET_DATA = [
     outlet: "PUREGOLD PRICE CLUB (EXTRA.)- MAMATID",
     accountSupervisor: "ZABALLA, FERCEY",
     adp: "PUREGOLD",
-    payrollAccount: "ROBINSONS",
+    payrollAccount: "PUREGOLD",
   },
   {
     id: 757,
@@ -7452,7 +7452,7 @@ export const OUTLET_DATA = [
     region: "REGION 4A",
     outlet: "PUREGOLD PRICE CLUB - DIVIMART SAN PABLO",
     accountSupervisor: "ZABALLA, FERCEY",
-    adp: "ROBINSONS",
+    adp: "PUREGOLD",
     payrollAccount: "PUREGOLD",
   },
   {
@@ -9970,6 +9970,7 @@ export default function OutletList() {
   const [searchText, setSearchText] = React.useState("");
   const [rateCards, setRateCards] = useState([]);
   const [rovingGroups, setRovingGroups] = useState([]);
+  const [coordinatorRoving, setCoordinatorRoving] = useState([]);
   // Modal states
   const [openEditModal, setOpenEditModal] = useState(false);
   const [selectedOutlet, setSelectedOutlet] = useState(null);
@@ -10089,6 +10090,19 @@ export default function OutletList() {
       }
     };
     fetchRovingGroups();
+
+    const fetchCoordinatorRoving = async () => {
+      try {
+        const res = await axios.get(
+          "https://api-map.bmphrc.com/coordinator-roving",
+        );
+        setCoordinatorRoving(res.data?.data || []);
+      } catch (err) {
+        console.error("Failed to fetch coordinator roving:", err);
+        setCoordinatorRoving([]);
+      }
+    };
+    fetchCoordinatorRoving();
   }, []);
 
   useEffect(() => {
@@ -10521,18 +10535,49 @@ export default function OutletList() {
       });
     });
 
+    // Coordinator roving lookup: for a given coordinator (by id) + outlet,
+    // what is the CRV ID and its payroll account. A roving merchandiser under
+    // that coordinator/outlet takes the package's payroll account; stationary
+    // merchandisers keep the outlet's own payroll account.
+    const crvByCoordOutlet = {};
+    coordinatorRoving.forEach((pkg) => {
+      (pkg.outlets || []).forEach((name) => {
+        if (pkg.coordinatorId) {
+          crvByCoordOutlet[`${pkg.coordinatorId}|${name}`] = {
+            crvId: pkg.crvId || "",
+            payrollAccount: pkg.payrollAccount || "",
+          };
+        }
+      });
+    });
+
     const exportRows = filteredOutlets.map((outlet, index) => {
       const a = outletAssignments[outlet.id];
       const c = coordinatorAssignments[outlet.id];
+
+      // Is this outlet covered by a coordinator roving package whose coordinator
+      // is the one assigned here?
+      const crvPkg = c
+        ? crvByCoordOutlet[`${c.employeeId}|${outlet.outlet}`]
+        : null;
+      const isRoving = (a?.deploymentType || "Stationary") === "Roving";
+      // Roving + has a coordinator roving package → use the package's payroll
+      // account; otherwise keep the outlet's assigned payroll account.
+      const payrollAccountForRow =
+        isRoving && crvPkg
+          ? crvPkg.payrollAccount
+          : outlet.payrollAccount || "";
+
       return {
         "#": index + 1,
         "Employee No": a?.employeeNo || "",
         Region: outlet.region || "",
         Outlet: outlet.outlet || "",
         "Roving ID": rovingIdByOutlet[outlet.outlet] || "",
+        "Coordinator Roving ID": crvPkg?.crvId || "",
         "Account Supervisor": outlet.accountSupervisor || "",
         ADP: outlet.adp || "",
-        "Payroll Account": outlet.payrollAccount || "",
+        "Payroll Account": payrollAccountForRow,
         Merchandiser: a
           ? [a.lastName, a.firstName, a.suffix]
               .filter((x) => x && String(x).trim() !== "")
@@ -10579,6 +10624,7 @@ export default function OutletList() {
       "Region",
       "Outlet",
       "Roving ID",
+      "Coordinator Roving ID",
       "Account Supervisor",
       "ADP",
       "Payroll Account",
@@ -10612,6 +10658,7 @@ export default function OutletList() {
       { wch: 12 },
       { wch: 45 },
       { wch: 12 }, // Roving ID
+      { wch: 18 }, // Coordinator Roving ID
       { wch: 22 },
       { wch: 16 },
       { wch: 16 },
@@ -10678,6 +10725,21 @@ export default function OutletList() {
       });
     });
 
+    // Coordinator roving lookup: coordinator (by id) + outlet → CRV ID + payroll
+    // account. A roving merchandiser under that coordinator/outlet takes the
+    // package's payroll account; stationary keeps the outlet's own account.
+    const crvByCoordOutlet = {};
+    coordinatorRoving.forEach((pkg) => {
+      (pkg.outlets || []).forEach((name) => {
+        if (pkg.coordinatorId) {
+          crvByCoordOutlet[`${pkg.coordinatorId}|${name}`] = {
+            crvId: pkg.crvId || "",
+            payrollAccount: pkg.payrollAccount || "",
+          };
+        }
+      });
+    });
+
     const exportRows = filteredOutlets.map((outlet, index) => {
       const a = outletAssignments[outlet.id];
       const c = coordinatorAssignments[outlet.id];
@@ -10691,15 +10753,26 @@ export default function OutletList() {
             .filter((x) => x && String(x).trim() !== "")
             .join(", ")
         : "";
+
+      const crvPkg = c
+        ? crvByCoordOutlet[`${c.employeeId}|${outlet.outlet}`]
+        : null;
+      const isRoving = (a?.deploymentType || "Stationary") === "Roving";
+      const payrollAccountForRow =
+        isRoving && crvPkg
+          ? crvPkg.payrollAccount
+          : outlet.payrollAccount || "";
+
       return {
         "#": index + 1,
         "Employee No": a?.employeeNo || "",
         Region: outlet.region || "",
         Outlet: outlet.outlet || "",
         "Roving ID": rovingIdByOutlet[outlet.outlet] || "",
+        "Coordinator Roving ID": crvPkg?.crvId || "",
         Account: outlet.accountSupervisor || "",
         ADP: outlet.adp || "",
-        "Payroll Account": outlet.payrollAccount || "",
+        "Payroll Account": payrollAccountForRow,
         Coordinator: c?.employeeName || "",
         "Assigned Merchandiser": merch,
         "Type of Deployment": a?.deploymentType || "Stationary",
@@ -10716,6 +10789,7 @@ export default function OutletList() {
       "Region",
       "Outlet",
       "Roving ID",
+      "Coordinator Roving ID",
       "Account",
       "ADP",
       "Payroll Account",
@@ -10742,6 +10816,7 @@ export default function OutletList() {
       { wch: 12 },
       { wch: 45 },
       { wch: 12 }, // Roving ID
+      { wch: 18 }, // Coordinator Roving ID
       { wch: 22 },
       { wch: 16 },
       { wch: 18 },
